@@ -1,4 +1,4 @@
- Input for Theremin
+ 
 
 /*
  * Results (global variables your partner can read):
@@ -20,7 +20,8 @@
 #include <hidef.h>
 #include "derivative.h"
 #include "SensorInp.h"
-#define NO_HAND       0xFFFF
+#include "NoteCtrl.h"
+//#define NO_HAND       0xFFFF
 
 #define ADDR_DEFAULT  0x29
 #define ADDR_S0       0x30       /* new address for sensor 0 */
@@ -47,7 +48,7 @@ unsigned int  last0 = NO_HAND;
 unsigned int  last1 = NO_HAND;
 
 /* delay */
-void delay_ms(unsigned int ms)
+void tof_delay_ms(unsigned int ms)
 {
     unsigned int i;
     unsigned int j;
@@ -73,6 +74,7 @@ void i2c_wait(void)
     unsigned int count = 0;
     while ((IBSR & IBIF) == 0)
     {
+        speakerun();
         count++;
         if (count > 60000)
         {
@@ -208,16 +210,16 @@ void tof_init(void)
     /* put both sensors in reset (XSHUT low) */
     PORTB = PORTB & ~0x03;                /* PB0 and PB1 = 0 */
     DDRB  = DDRB | 0x03;                  /* PB0 and PB1 are outputs */
-    delay_ms(10);
+    tof_delay_ms(10);
 
     /* wake sensor 0 by letting PB0 float (board pulls XSHUT high) */
     DDRB = DDRB & ~0x01;
-    delay_ms(10);
+    tof_delay_ms(10);
     write_reg(ADDR_DEFAULT, 0x8A, ADDR_S0);   /* give it a new address */
 
     /* wake sensor 1 */
     DDRB = DDRB & ~0x02;
-    delay_ms(10);
+    tof_delay_ms(10);
     write_reg(ADDR_DEFAULT, 0x8A, ADDR_S1);
 
     /* check that both sensors answer (ID register should be 0xEE) */
@@ -274,7 +276,7 @@ unsigned int tof_read_mm(unsigned char sensor)
         pitch_mm  = tof_read_mm(0);
         octave_mm = tof_read_mm(1);
 
-        // your partner's code goes here: pick a note from pitch_mm
+        //pick a note from pitch_mm
            //and an octave from octave_mm 
     }
 }  */
