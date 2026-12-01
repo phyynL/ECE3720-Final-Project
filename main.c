@@ -4,8 +4,8 @@
 #include "NoteCtrl.h"
 
 #define notecount 13
-#define notemin 50
-#define notemax 310
+#define notemin 100
+#define notemax 400
 #define noteseg ((notemax-notemin)/notecount)
 
 #define octcount 3
@@ -36,8 +36,7 @@ void main(void) {
 	
 	tof_init();
 	//play(NotelowC, whole); check tune
-  //demo();
-
+  demo();
   for(;;) {
     notemm = tof_read_mm(0);
     octmm = tof_read_mm(1);
@@ -48,7 +47,7 @@ void main(void) {
         oc=0; 
       }
       else { 
-        oc=(octmm-octmin)/octseg; 
+        oc=(unsigned char)(octmm-octmin)/octseg; 
       }
       if (oc>octcount-1) { 
       oc = octcount-1; 
@@ -61,17 +60,19 @@ void main(void) {
       if (curperiod!=0) {
         speaker_off();
         curperiod = 0;
+          
+
       }
     }
     else {
       if (notemm<notemin) { 
         notemm = notemin; 
       }
-      index = (notemm-notemin)/noteseg;
+      index = (unsigned char)((notemm-notemin)/noteseg);
       if (index > notecount - 1) { 
         index = notecount-1; 
       }
-      index = (notecount-1)-index;    //closer=higher note
+      index = (unsigned char)(notecount-1)-index;    //closer=higher note
 
       period = notes[index]>>shift;
 
