@@ -1,6 +1,6 @@
 Sensor and Hand-Controlled Optical Theremin Synthesizer
 Finn House, Dan Nguyen
-Hardware/Software: CodeWarrior IDE, MATLAB, Adafruit VL53L0X Time-of-Flight Distance Sensor x2, Audio Jack/Speaker, Breadboard, Wires, Resistors
+Hardware/Software: CodeWarrior IDE, MATLAB, Adafruit VL53L0X Time-of-Flight Distance Sensor x2, Breadboard, Wires
 References:
 [1] Freescale Semiconductor, MC9S12DG256 Microcontroller Family User Guide, Freescale Semiconductor, Inc., Austin, TX, USA, 2005. 
 [2] Ladyada (Adafruit Industries), "Adafruit VL53L0X Time of Flight Micro-LIDAR Distance Sensor Breakout," Adafruit Learning System, Nov. 23, 2016 [Online]. Available: https://cdn-learn.adafruit.com/downloads/pdf/adafruit-vl53l0x-micro-lidar-distance-sensor-breakout.pdf
