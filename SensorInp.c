@@ -50,8 +50,8 @@ unsigned int  last1 = NO_HAND;
 /* delay */
 void tof_delay_ms(unsigned int ms)
 {
+    volatile unsigned int j;
     unsigned int i;
-    unsigned int j;
     for (i = 0; i < ms; i++)
     {
         for (j = 0; j < 4000; j++)   /* roughly 1 ms at 24 MHz; adjust if needed */
@@ -185,6 +185,14 @@ unsigned char setup_sensor(unsigned char addr)
     write_reg(addr, 0x44, 0x00);          /* signal rate limit */
     write_reg(addr, 0x45, 0x20);
     write_reg(addr, 0x01, 0xFF);
+     //enable new sample ready flag
+    write_reg(addr, 0x0A, 0x04);          /* interrupt config: new sample ready */
+    temp = read_reg(addr, 0x84);
+    write_reg(addr, 0x84, temp & ~0x10);  /* interrupt active low */
+    write_reg(addr, 0x0B, 0x01);          /* clear any pending interrupt */
+
+
+
 
     /* start continuous measuring */
     write_reg(addr, 0x80, 0x01);
@@ -210,16 +218,18 @@ void tof_init(void)
     /* put both sensors in reset (XSHUT low) */
     PORTB = PORTB & ~0x03;                /* PB0 and PB1 = 0 */
     DDRB  = DDRB | 0x03;                  /* PB0 and PB1 are outputs */
-    tof_delay_ms(10);
+    delay_ms(10);
 
     /* wake sensor 0 by letting PB0 float (board pulls XSHUT high) */
-    DDRB = DDRB & ~0x01;
-    tof_delay_ms(10);
+    //DDRB = DDRB & ~0x01;    TEST REMOVE
+    PORTB = PORTB | 0x01;
+    delay_ms(10);
     write_reg(ADDR_DEFAULT, 0x8A, ADDR_S0);   /* give it a new address */
 
     /* wake sensor 1 */
-    DDRB = DDRB & ~0x02;
-    tof_delay_ms(10);
+    //DDRB = DDRB & ~0x02;      TEST REMOVE
+    PORTB = PORTB | 0x02;
+    delay_ms(10);
     write_reg(ADDR_DEFAULT, 0x8A, ADDR_S1);
 
     /* check that both sensors answer (ID register should be 0xEE) */
@@ -250,15 +260,19 @@ unsigned int tof_read_mm(unsigned char sensor)
         if (sensor == 0) { return last0; }
         else             { return last1; }
     }
-
+    status = read_reg(addr, 0x14);
     mm = read_reg16(addr, 0x1E);          /* the distance */
     write_reg(addr, 0x0B, 0x01);          /* tell sensor we read it */
 
-    if (mm > 1200)                        /* too far / out of range */
+    if (((status >> 3) & 0x0F) != 11)     /* NEW: reject readings the sensor marks invalid */
     {
         mm = NO_HAND;
     }
-
+    else if (mm > 1200)                   /* changed to filter out invalid readings */
+    {
+        mm = NO_HAND;
+    }
+    
     if (sensor == 0) { last0 = mm; }
     else             { last1 = mm; }
 
