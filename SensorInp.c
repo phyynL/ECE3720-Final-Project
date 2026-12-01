@@ -1,6 +1,4 @@
- 
-
-/*
+ /*
  * Results (global variables your partner can read):
  *     pitch_mm   = distance of hand 1 in millimeters  (sensor 0)
  *     octave_mm  = distance of hand 2 in millimeters  (sensor 1)
